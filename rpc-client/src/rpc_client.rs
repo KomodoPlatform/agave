@@ -11,24 +11,31 @@
 
 pub use crate::mock_sender::Mocks;
 use {
+    serde::Serialize,
+    solana_commitment_config::CommitmentConfig,
+    solana_hash::Hash,
+    solana_message::{v0, Message as LegacyMessage},
+    solana_signature::Signature,
+    solana_transaction::{uses_durable_nonce, versioned::VersionedTransaction, Transaction},
+    std::time::Duration,
+};
+
+#[cfg(not(target_arch = "wasm32"))]
+use {
     crate::{
         http_sender::HttpSender,
         mock_sender::{mock_encoded_account, MockSender, MocksMap},
         nonblocking::{self, rpc_client::get_rpc_request_str},
         rpc_sender::*,
     },
-    serde::Serialize,
     serde_json::Value,
     solana_account::{Account, ReadableAccount},
     solana_account_decoder::UiAccount,
     solana_account_decoder_client_types::token::{UiTokenAccount, UiTokenAmount},
     solana_clock::{Epoch, Slot, UnixTimestamp},
-    solana_commitment_config::CommitmentConfig,
     solana_epoch_info::EpochInfo,
     solana_epoch_schedule::EpochSchedule,
     solana_feature_gate_interface::Feature,
-    solana_hash::Hash,
-    solana_message::{v0, Message as LegacyMessage},
     solana_pubkey::Pubkey,
     solana_rpc_client_api::{
         client_error::{Error as ClientError, ErrorKind, Result as ClientResult},
@@ -36,14 +43,12 @@ use {
         request::{RpcRequest, TokenAccountsFilter},
         response::*,
     },
-    solana_signature::Signature,
-    solana_transaction::{uses_durable_nonce, versioned::VersionedTransaction, Transaction},
     solana_transaction_error::TransactionResult,
     solana_transaction_status_client_types::{
         EncodedConfirmedBlock, EncodedConfirmedTransactionWithStatusMeta, TransactionStatus,
         UiConfirmedBlock, UiTransactionEncoding,
     },
-    std::{net::SocketAddr, str::FromStr, sync::Arc, time::Duration},
+    std::{net::SocketAddr, str::FromStr, sync::Arc},
 };
 
 #[derive(Default)]
@@ -198,17 +203,20 @@ pub struct GetConfirmedSignaturesForAddress2Config {
 /// [`ClientError`]: solana_rpc_client_api::client_error::Error
 /// [`ClientErrorKind`]: solana_rpc_client_api::client_error::ErrorKind
 /// [`ClientErrorKind::Reqwest`]: solana_rpc_client_api::client_error::ErrorKind::Reqwest
+#[cfg(not(target_arch = "wasm32"))]
 pub struct RpcClient {
     rpc_client: Arc<nonblocking::rpc_client::RpcClient>,
     runtime: Option<tokio::runtime::Runtime>,
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl Drop for RpcClient {
     fn drop(&mut self) {
         self.runtime.take().expect("runtime").shutdown_background();
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 impl RpcClient {
     /// Create an `RpcClient` from an [`RpcSender`] and an [`RpcClientConfig`].
     ///
@@ -3824,6 +3832,7 @@ impl RpcClient {
 
 /// Mocks for documentation examples
 #[doc(hidden)]
+#[cfg(not(target_arch = "wasm32"))]
 pub fn create_rpc_client_mocks() -> crate::mock_sender::Mocks {
     let mut mocks = std::collections::HashMap::new();
 
@@ -3844,6 +3853,7 @@ pub fn create_rpc_client_mocks() -> crate::mock_sender::Mocks {
 }
 
 #[cfg(test)]
+#[cfg(not(target_arch = "wasm32"))]
 mod tests {
     use {
         super::*,

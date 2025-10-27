@@ -625,6 +625,7 @@ winreg = "0.50"
 x509-parser = "0.14.0"
 zeroize = { version = "1.8", default-features = false }
 zstd = "0.13.3"
+web-sys = { version = "=0.3.77" }
 
 [profile.release-with-debug]
 inherits = "release"

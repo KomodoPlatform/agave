@@ -47,15 +47,16 @@ impl HttpSender {
     ///
     /// The URL is an HTTP URL, usually for port 8899.
     pub fn new_with_timeout<U: ToString>(url: U, timeout: Duration) -> Self {
-        Self::new_with_client(
-            url,
-            reqwest::Client::builder()
-                .default_headers(Self::default_headers())
-                .timeout(timeout)
-                .pool_idle_timeout(timeout)
-                .build()
-                .expect("build rpc client"),
-        )
+        let builder = reqwest::Client::builder().default_headers(Self::default_headers());
+        #[cfg(not(target_arch = "wasm32"))]
+        let builder = builder.timeout(timeout).pool_idle_timeout(timeout);
+        #[cfg(target_arch = "wasm32")]
+        let builder = builder;
+
+        #[cfg(target_arch = "wasm32")]
+        let _ = timeout;
+
+        Self::new_with_client(url, builder.build().expect("build rpc client"))
     }
 
     /// Create an HTTP RPC sender.
@@ -128,7 +129,8 @@ impl Drop for StatsUpdater<'_> {
     }
 }
 
-#[async_trait]
+#[cfg_attr(target_arch = "wasm32", async_trait(?Send))]
+#[cfg_attr(not(target_arch = "wasm32"), async_trait)]
 impl RpcSender for HttpSender {
     fn get_transport_stats(&self) -> RpcTransportStats {
         self.stats.read().unwrap().clone()

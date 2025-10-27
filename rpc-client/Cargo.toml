@@ -27,7 +27,7 @@ bs58 = { workspace = true }
 futures = { workspace = true }
 indicatif = { workspace = true, optional = true }
 log = { workspace = true }
-reqwest = { workspace = true, features = ["blocking", "brotli", "deflate", "gzip", "rustls-tls", "json"] }
+reqwest = { workspace = true, features = ["json"] }
 reqwest-middleware = { workspace = true }
 semver = { workspace = true }
 serde = { workspace = true }
@@ -51,7 +51,32 @@ solana-transaction-error = { workspace = true }
 solana-transaction-status-client-types = { workspace = true }
 solana-version = { workspace = true }
 solana-vote-interface = { workspace = true }
-tokio = { workspace = true, features = ["full"] }
+tokio = { workspace = true, features = ["time"] }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+reqwest = { workspace = true, features = ["blocking", "brotli", "deflate", "gzip", "rustls-tls"] }
+tokio = { workspace = true, features = ["macros", "rt", "rt-multi-thread"] }
+
+[target.'cfg(target_arch = "wasm32")'.dependencies.web-sys]
+workspace = true
+features = [
+    "AbortController",
+    "AbortSignal",
+    "Headers",
+    "Request",
+    "RequestInit",
+    "RequestMode",
+    "Response",
+    "Window",
+    "FormData",
+    "Blob",
+    "BlobPropertyBag",
+    "ServiceWorkerGlobalScope",
+    "RequestCredentials",
+    "File",
+    "ReadableStream",
+    "RequestCache"
+]
 
 [dev-dependencies]
 assert_matches = { workspace = true }
